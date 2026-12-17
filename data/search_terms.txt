@@ -1,0 +1,60 @@
+# Produits collectés sur les trois marketplaces (un terme par ligne, les lignes « # » sont ignorées).
+# Choix : produits courants, vendus neufs ET d'occasion, pour comparer les marketplaces et mesurer la décote d'état.
+# 25 produits par collecte (budget gratuit de Crawlbase) ; les autres pourront être ajoutés aux collectes suivantes.
+Apple AirPods Pro 2
+Sony WH-1000XM5 headphones
+Bose QuietComfort headphones
+JBL Flip 6 speaker
+Apple Watch Series 9
+Kindle Paperwhite
+Apple iPad 10th generation
+Nintendo Switch OLED
+PlayStation 5 controller DualSense
+Meta Quest 3
+GoPro HERO12
+Logitech MX Master 3S mouse
+Samsung T7 portable SSD 1TB
+Amazon Echo Dot 5th generation
+Ninja air fryer
+Instant Pot Duo 6 quart
+Keurig K-Mini coffee maker
+KitchenAid stand mixer
+Dyson V8 cordless vacuum
+iRobot Roomba robot vacuum
+Stanley Quencher tumbler 40 oz
+LEGO Star Wars set
+Crocs classic clog
+Theragun massage gun
+Garmin Forerunner watch
+
+# Collectes suivantes :
+# Apple AirPods 4
+# Beats Studio Buds
+# Fitbit Charge 6
+# Samsung Galaxy Tab A9
+# Xbox wireless controller
+# Canon EOS Rebel T7
+# Instax Mini 12 camera
+# Apple Magic Keyboard
+# Roku Streaming Stick 4K
+# Google Nest Mini
+# Ring video doorbell
+# Nespresso Vertuo coffee machine
+# Vitamix blender
+# Shark Navigator vacuum
+# Levoit air purifier
+# Yeti Rambler tumbler
+# Hydro Flask water bottle
+# Lodge cast iron skillet
+# LEGO Technic set
+# Barbie Dreamhouse
+# Hot Wheels track set
+# Ray-Ban Wayfarer sunglasses
+# Fossil watch men
+# North Face backpack
+# Yoga mat
+# Bowflex adjustable dumbbells
+# Philips Sonicare electric toothbrush
+# Dyson Airwrap
+# Weber gas grill
+# DeWalt cordless drill

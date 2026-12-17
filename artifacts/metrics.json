@@ -1,0 +1,20 @@
+{
+  "n_train": 40997,
+  "n_test": 10250,
+  "alpha": 1.0,
+  "model": {
+    "mae": 32.92,
+    "erreur_absolue_mediane": 8.31,
+    "erreur_relative_mediane_pct": 32.8,
+    "part_a_moins_de_25pct": 39.4,
+    "r2_log": 0.693
+  },
+  "baseline_mediane_categorie": {
+    "mae": 50.3,
+    "erreur_absolue_mediane": 13.05,
+    "erreur_relative_mediane_pct": 55.0,
+    "part_a_moins_de_25pct": 23.1,
+    "r2_log": 0.143
+  },
+  "n_final": 51247
+}

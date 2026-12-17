@@ -1,0 +1,9 @@
+.venv
+.git
+.idea
+__pycache__
+outputs
+data/processed
+
+artifacts/*.joblib
+.env

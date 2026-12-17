@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Collectes eBay non publiées (conditions d'utilisation d'eBay) : python collect.py --sources ebay les recrée
+data/raw/ebay_*
+_to_delete/
+
+# Fichiers générés (recréés par run_pipeline.py et train_model.py)
+data/processed/
+outputs/
+artifacts/*.joblib
+artifacts/reference_profile.json
+
+# Environnement Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# IDE / macOS
+.idea/
+.DS_Store
