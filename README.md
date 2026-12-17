@@ -11,9 +11,12 @@ analyse statistique, modèle de prédiction, agent LLM, API REST et assurance qu
 | Volet | Contenu |
 |---|---|
 | **Data Engineering** | collecte réelle multi-sources (Amazon, eBay et Walmart via Crawlbase ; API officielle eBay en option), validation Pydantic, pipeline **incrémental et historisé** vers PostgreSQL (raw → core → analytics), contrôles qualité bloquants, détection de dérive |
-| **Data Analysis** | statistiques de prix (médiane, quartiles, mode), filtrage des valeurs aberrantes (IQR), analyses SQL, notebook d'analyse du marché, exports pour Tableau |
+| **Data Analysis** | statistiques de prix (médiane, quartiles, mode), filtrage des valeurs aberrantes (IQR), analyses SQL, notebook d'analyse du marché, [tableau de bord Tableau Public](https://public.tableau.com/app/profile/salma.mourad/viz/PricePulse/Tableaudebord1) |
 | **Data Science / IA** | régression du prix à partir du titre (TF-IDF + Ridge), agent de prix avec LLM et garde-fous, filtrage sémantique, explicabilité |
 | **Qualité / DevOps** | 200+ tests (unitaires, contrats, intégration, red teaming, qualité des données), API FastAPI, Docker Compose, test de charge Locust, rapport de santé |
+
+**Tableau de bord** : [PricePulse sur Tableau Public](https://public.tableau.com/app/profile/salma.mourad/viz/PricePulse/Tableaudebord1) (comparaison des marketplaces, décote de
+l'occasion sur eBay, évolution des prix, annonces rejetées).
 
 ## Architecture
 
@@ -84,7 +87,9 @@ d'eBay, les collectes eBay ne sont pas publiées sur GitHub : `python collect.py
 ## Résultats
 
 Chiffres obtenus sur les données réelles (collecte Amazon de février 2026 + collecte ciblée Amazon / eBay / Walmart
-du 16 décembre 2026 sur 25 produits). Tous sont recalculés par `run_pipeline.py`, `train_model.py` et les notebooks.
+du 16 décembre 2026 sur 25 produits). Tous sont recalculés par `run_pipeline.py`, `train_model.py` et les notebooks ;
+les principaux sont aussi visibles sur le [tableau de bord Tableau Public](https://public.tableau.com/app/profile/salma.mourad/viz/PricePulse/Tableaudebord1), construit à partir des CSV
+de `outputs/tableau/`.
 
 **Volumes** (exécution du pipeline sur PostgreSQL) :
 
