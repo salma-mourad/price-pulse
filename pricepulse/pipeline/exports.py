@@ -14,18 +14,74 @@ from pricepulse.pipeline.db import Database
 from pricepulse.providers.factory import ProviderFactory
 
 PRICE_BINS = [0, 10, 25, 50, 100, 250, 500, 1000, np.inf]
+MIN_SHARE_OF_MEDIAN = 0.3
 PRICE_LABELS = ["<10", "10-25", "25-50", "50-100", "100-250", "250-500", "500-1000", ">=1000"]
 
 
-def marketplace_comparison(listings: pd.DataFrame) -> pd.DataFrame:
-    """Prix total médian par produit recherché, source et état (collectes ciblées uniquement)."""
+def _targeted(listings: pd.DataFrame) -> pd.DataFrame:
+    """Annonces pertinentes des collectes ciblées, sans les prix très bas qui trahissent un accessoire.
+
+    Une annonce à moins de 30 % du prix médian du produit (même état, toutes sources) est presque toujours
+    un accessoire qui a échappé au filtrage sémantique : elle est écartée des comparaisons.
+    """
     targeted = listings[listings["search_term"].notna() & (listings["relevant"] == True)]  # noqa: E712
     if targeted.empty:
-        return pd.DataFrame(columns=["search_term", "source", "condition", "nb_annonces", "prix_total_median"])
-    return (targeted.groupby(["search_term", "source", "condition"])
-            .agg(nb_annonces=("listing_id", "count"), prix_total_median=("total_price", "median"),
-                 livraison_moyenne=("shipping_cost", "mean"))
-            .round(2).reset_index())
+        return targeted
+    reference = targeted.groupby(["search_term", "condition"])["total_price"].transform("median")
+    return targeted[targeted["total_price"] >= MIN_SHARE_OF_MEDIAN * reference]
+
+
+def marketplace_comparison(listings: pd.DataFrame, min_listings: int = 3) -> pd.DataFrame:
+    """Prix total médian par produit recherché, source et état (au moins `min_listings` annonces)."""
+    targeted = _targeted(listings)
+    columns = ["search_term", "source", "condition", "nb_annonces", "prix_total_median", "livraison_moyenne"]
+    if targeted.empty:
+        return pd.DataFrame(columns=columns)
+    table = (targeted.groupby(["search_term", "source", "condition"])
+             .agg(nb_annonces=("listing_id", "count"), prix_total_median=("total_price", "median"),
+                  livraison_moyenne=("shipping_cost", "mean"))
+             .round(2).reset_index())
+    return table[table["nb_annonces"] >= min_listings][columns]
+
+
+def ebay_depreciation(listings: pd.DataFrame, min_listings: int = 5) -> pd.DataFrame:
+    """Décote de l'occasion par rapport au neuf sur eBay, par produit recherché."""
+    ebay = _targeted(listings)
+    ebay = ebay[(ebay["source"] == "ebay") & ebay["condition"].isin(["new", "used"])]
+    columns = ["search_term", "nb_neuf", "prix_neuf_median", "nb_occasion", "prix_occasion_median", "decote_pct"]
+    if ebay.empty:
+        return pd.DataFrame(columns=columns)
+    stats = ebay.groupby(["search_term", "condition"])["total_price"].agg(["count", "median"]).unstack("condition")
+    if ("count", "used") not in stats.columns or ("count", "new") not in stats.columns:
+        return pd.DataFrame(columns=columns)
+    table = pd.DataFrame({
+        "nb_neuf": stats[("count", "new")], "prix_neuf_median": stats[("median", "new")],
+        "nb_occasion": stats[("count", "used")], "prix_occasion_median": stats[("median", "used")],
+    }).dropna()
+    table = table[(table["nb_neuf"] >= min_listings) & (table["nb_occasion"] >= min_listings)]
+    table["decote_pct"] = (1 - table["prix_occasion_median"] / table["prix_neuf_median"]) * 100
+    return table.round(1).reset_index()[columns].sort_values("decote_pct", ascending=False)
+
+
+def price_evolution(listings: pd.DataFrame) -> pd.DataFrame:
+    """Produits Amazon observés à deux dates : premier et dernier prix, variation en %."""
+    amazon = listings[listings["source"] == "amazon"].copy()
+    columns = ["listing_id", "title", "category", "date_debut", "prix_debut", "date_fin", "prix_fin", "variation_pct"]
+    if amazon.empty:
+        return pd.DataFrame(columns=columns)
+    amazon["date"] = pd.to_datetime(amazon["collected_at"], utc=True, format="ISO8601").dt.date
+    amazon = amazon.sort_values("date")
+    tracked = amazon.groupby("listing_id").filter(lambda rows: rows["date"].nunique() > 1)
+    if tracked.empty:
+        return pd.DataFrame(columns=columns)
+    grouped = tracked.groupby("listing_id")
+    table = pd.DataFrame({
+        "title": grouped["title"].last(), "category": grouped["category"].last(),
+        "date_debut": grouped["date"].first(), "prix_debut": grouped["price"].first(),
+        "date_fin": grouped["date"].last(), "prix_fin": grouped["price"].last(),
+    })
+    table["variation_pct"] = ((table["prix_fin"] / table["prix_debut"] - 1) * 100).round(1)
+    return table.reset_index()[columns].sort_values("variation_pct")
 
 
 def export_tableau(listings: pd.DataFrame, rejected: pd.DataFrame, out_dir: Optional[Path] = None) -> list[Path]:
@@ -37,7 +93,7 @@ def export_tableau(listings: pd.DataFrame, rejected: pd.DataFrame, out_dir: Opti
                      "free_shipping", "search_term", "relevant", "collected_at"]].copy()
     slim["price_band"] = pd.cut(slim["total_price"], PRICE_BINS, right=False, labels=PRICE_LABELS)
     paths = [out_dir / name for name in ("listings.csv", "category_summary.csv", "marketplace_comparison.csv",
-                                         "rejections.csv")]
+                                         "rejections.csv", "decote_ebay.csv", "evolution_prix.csv")]
     slim.to_csv(paths[0], index=False)
     summary = (
         listings[listings["condition"] == "new"].groupby("category")
@@ -51,6 +107,8 @@ def export_tableau(listings: pd.DataFrame, rejected: pd.DataFrame, out_dir: Opti
     summary.to_csv(paths[1])
     marketplace_comparison(listings).to_csv(paths[2], index=False)
     rejected.groupby(["source", "reason"]).size().rename("nb").sort_values(ascending=False).to_csv(paths[3])
+    ebay_depreciation(listings).to_csv(paths[4], index=False)
+    price_evolution(listings).to_csv(paths[5], index=False)
     return paths
 
 

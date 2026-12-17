@@ -81,3 +81,28 @@ def test_collect_saves_one_file_per_source(tmp_path, monkeypatch):
     assert result["annonces"] == 4 and result["fichier"].endswith(".json.gz")
     records = extract_raw(tmp_path).records
     assert all(r["_source"] == "ebay" and r["search_term"] == "Yoga mat" for r in records)
+
+
+def test_accessory_priced_far_below_the_product_is_left_out():
+    import pandas as pd
+    from pricepulse.pipeline.exports import ebay_depreciation, price_evolution
+
+    rows = [dict(source="ebay", listing_id=f"n{i}", search_term="Acme X", relevant=True, condition="new",
+                 total_price=100.0 + i, shipping_cost=0.0) for i in range(5)]
+    rows += [dict(source="ebay", listing_id=f"u{i}", search_term="Acme X", relevant=True, condition="used",
+                  total_price=70.0 + i, shipping_cost=0.0) for i in range(5)]
+    rows.append(dict(source="ebay", listing_id="case", search_term="Acme X", relevant=True, condition="new",
+                     total_price=9.99, shipping_cost=0.0))
+    listings = pd.DataFrame(rows)
+    table = marketplace_comparison(listings)
+    assert table.loc[table["condition"] == "new", "nb_annonces"].item() == 5  # l'étui à 9,99 est écarté
+    decote = ebay_depreciation(listings)
+    assert decote["decote_pct"].item() == 29.4  # 1 - 72 / 102
+
+    history = pd.DataFrame([
+        dict(source="amazon", listing_id="A1", title="t", category="c", price=100.0, collected_at="2026-02-02T10:00:00Z"),
+        dict(source="amazon", listing_id="A1", title="t", category="c", price=90.0, collected_at="2026-12-16T10:00:00Z"),
+        dict(source="amazon", listing_id="A2", title="t", category="c", price=50.0, collected_at="2026-12-16T10:00:00Z"),
+    ])
+    evolution = price_evolution(history)
+    assert list(evolution["listing_id"]) == ["A1"] and evolution["variation_pct"].item() == -10.0

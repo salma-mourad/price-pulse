@@ -111,12 +111,12 @@ de mise en page d'eBay (lecteur HTML propre au projet), prix eBay en fourchette 
 | Produits catégorisés | 65,7 % | 88,9 % |
 | Sources | Amazon seul | Amazon, eBay, Walmart |
 
-**Comparaison des marketplaces** (notebook 02, annonces neuves et pertinentes) — sur les 23 produits présents
-sur au moins deux sources, eBay est le moins cher pour 18 produits, Amazon pour 4, Walmart pour 1 ; l'écart
-entre marketplaces dépasse souvent 20 %. Exemple : casque Sony WH-1000XM5, prix total médian 287 USD sur Amazon,
-148 USD sur eBay, 398 USD sur Walmart.
+**Comparaison des marketplaces** (notebook 02, annonces neuves et pertinentes) — sur les 19 produits présents
+sur au moins deux marketplaces (au moins 3 annonces chacune), eBay est le moins cher pour 16 produits, Amazon pour 2,
+Walmart pour 1 ; l'écart entre marketplaces dépasse souvent 20 %. Exemple : casque Sony WH-1000XM5, prix total
+médian 287 USD sur Amazon, 148 USD sur eBay, 398 USD sur Walmart.
 
-**Décote de l'occasion sur eBay** — médiane de 30 % (la moitié des produits entre 25 % et 38 %).
+**Décote de l'occasion sur eBay** — médiane de 31 % sur 18 produits (la moitié entre 28 % et 38 %).
 
 **Évolution des prix** (historisation dans `core.price_history`) — 48 produits Amazon retrouvés en février et en
 décembre : prix médian en baisse de 8,7 % (promotions de fin d'année).
